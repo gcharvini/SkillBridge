@@ -270,29 +270,35 @@ def logout():
 
 @app.route("/explore_roles")
 def explore_roles():
-    if "user_id" not in session:
-        return redirect(url_for("login"))
+    try:
+        if "user_id" not in session:
+            return redirect(url_for("login"))
 
-    db     = get_db()
-    cursor = db.cursor(dictionary=True)
-    roles_data = []
+        db = get_db()
+        cursor = db.cursor(dictionary=True)
+        roles_data = []
 
-    cursor.execute("SELECT * FROM role")
-    roles = cursor.fetchall()
+        cursor.execute("SELECT * FROM role")
+        roles = cursor.fetchall()
 
-    for role in roles:
-        cursor.execute("""
-    SELECT skill.skill_name
-    FROM skill
-    JOIN role_skill ON skill.skill_id = role_skill.skill_id
-    WHERE role_skill.role_id = %s
-""", (role['role_id'],))
-        skills = [s['skill_name'] for s in cursor.fetchall()]
-        roles_data.append({"role": role['role_name'], "skills": skills})
+        for role in roles:
+            cursor.execute("""
+                SELECT skill.skill_name
+                FROM skill
+                JOIN role_skill ON skill.skill_id = role_skill.skill_id
+                WHERE role_skill.role_id = %s
+            """, (role['role_id'],))
+            
+            skills = [s['skill_name'] for s in cursor.fetchall()]
+            roles_data.append({"role": role['role_name'], "skills": skills})
 
-    cursor.close()
-    db.close()
-    return render_template("explore_roles.html", roles=roles_data)
+        cursor.close()
+        db.close()
+
+        return render_template("explore_roles.html", roles=roles_data)
+
+    except Exception as e:
+        return f"ERROR: {str(e)}"
 
 @app.route("/mapping", methods=["GET", "POST"])
 def mapping():
