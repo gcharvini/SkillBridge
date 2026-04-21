@@ -290,7 +290,7 @@ def explore_roles():
             """, (role['role_id'],))
             
             skills = [s['skill_name'] for s in cursor.fetchall()]
-            roles_data.append({"role": role['role_name'], "skills": skills})
+            roles_data.append({"role": role['role'], "skills": skills})
 
         cursor.close()
         db.close()
@@ -308,14 +308,14 @@ def mapping():
     name   = session.get("name", "")
     branch = session.get("branch", "")
 
-    # ── Fetch branch skills from DB (Branch_Skill table) ──────────────────
+    # ── Fetch branch skills from DB ───────────────────────────────────────
     db     = get_db()
     cursor = db.cursor(dictionary=True)
     cursor.execute("""
-        SELECT Skill.skill_name
-        FROM Skill
-        JOIN Branch_Skill ON Skill.skill_id = Branch_Skill.skill_id
-        WHERE Branch_Skill.branch = %s
+        SELECT skill.skill_name
+        FROM skill
+        JOIN branch_skill ON skill.skill_id = branch_skill.skill_id
+        WHERE branch_skill.branch = %s
     """, (branch,))
     skills_for_branch = [s['skill_name'] for s in cursor.fetchall()]
     cursor.close()
@@ -337,16 +337,16 @@ def mapping():
 
     db     = get_db()
     cursor = db.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM Role")
+    cursor.execute("SELECT * FROM role")
     roles = cursor.fetchall()
 
     recommendations = []
     for role in roles:
         cursor.execute("""
-            SELECT Skill.skill_name
-            FROM Skill
-            JOIN Role_Skill ON Skill.skill_id = Role_Skill.skill_id
-            WHERE Role_Skill.role_id = %s
+            SELECT skill.skill_name
+            FROM skill
+            JOIN role_skill ON skill.skill_id = role_skill.skill_id
+            WHERE role_skill.role_id = %s
         """, (role['role_id'],))
         required_skills = [s['skill_name'] for s in cursor.fetchall()]
 
