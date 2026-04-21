@@ -1,0 +1,14 @@
+[
+    {
+        "role": "Software Developer",
+        "skills": ["Python", "Data Structures", "Algorithms", "Database", "Git"]
+    },
+    {
+        "role": "Data Analyst",
+        "skills": ["Python", "SQL", "Statistics", "Data Visualization"]
+    },
+    {
+        "role": "Embedded Systems Engineer",
+        "skills": ["C", "Microcontrollers", "Digital Electronics", "VLSI"]
+    }
+]

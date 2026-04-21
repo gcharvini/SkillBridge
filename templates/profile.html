@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile — SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .profile-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 34px;
+            margin-bottom: 22px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .profile-avatar {
+            width: 70px; height: 70px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--blue), var(--orange));
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 28px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 20px var(--blue-glow);
+        }
+
+        .profile-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .profile-email {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .profile-fields { display: flex; flex-direction: column; gap: 12px; }
+
+        .profile-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 17px;
+            background: rgba(42,122,226,0.04);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .field-value { font-size: 14px; font-weight: 600; color: var(--text); }
+        .field-value.highlight { color: var(--orange); font-weight: 800; }
+
+        .change-password-btn {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--text-muted);
+            font-size: 14px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: auto;
+            margin-top: 8px;
+            transition: border-color 0.2s, color 0.2s;
+            box-shadow: none;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+        }
+
+        .change-password-btn:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+{% include 'sidebar.html' %}
+
+<div class="main-with-sidebar" id="mainContent">
+<div class="container">
+
+    <div class="page-header">
+        <span class="label">Account</span>
+        <h2>Your Profile</h2>
+        <p>Manage your account details and preferences.</p>
+    </div>
+
+    {% if success %}<div class="success-msg">{{ success }}</div>{% endif %}
+    {% if error %}  <div class="error-msg">{{ error }}</div>{% endif %}
+
+    <!-- Profile info card -->
+    <div class="profile-card">
+        <div class="profile-avatar">{{ name[0].upper() }}</div>
+        <div class="profile-name">{{ name }}</div>
+        <div class="profile-email">{{ email }}</div>
+
+        <div class="profile-fields">
+            <div class="profile-field">
+                <span class="field-label">Full Name</span>
+                <span class="field-value">{{ name }}</span>
+            </div>
+            <div class="profile-field">
+                <span class="field-label">Email</span>
+                <span class="field-value">{{ email }}</span>
+            </div>
+            <div class="profile-field">
+                <span class="field-label">Branch</span>
+                <span class="field-value highlight">{{ branch }}</span>
+            </div>
+            <div class="profile-field">
+                <span class="field-label">Member Since</span>
+                <span class="field-value">{{ created_at }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change password -->
+    <div class="profile-card">
+        <h3 style="margin-bottom:20px;">Change Password</h3>
+
+        {% if error_section == 'password' %}
+            <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <form action="/profile/change_password" method="POST">
+            <label>Current Password</label>
+            <input type="password" name="current_password" placeholder="Enter current password" required>
+
+            <label>New Password</label>
+            <input type="password" name="new_password" placeholder="Min. 6 characters" required>
+
+            <label>Confirm New Password</label>
+            <input type="password" name="confirm_password" placeholder="Re-enter new password" required>
+
+            <button type="submit" class="change-password-btn">Update Password</button>
+        </form>
+    </div>
+
+</div>
+</div>
+</body>
+</html>

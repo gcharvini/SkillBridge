@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Explore Roles — SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% include 'sidebar.html' %}
+
+<div class="main-with-sidebar" id="mainContent">
+    <div class="container">
+        <div class="page-header">
+            <span class="label">Industry Roles</span>
+            <h2>Explore Roles</h2>
+            <p>Browse all available roles and the skills they require.</p>
+        </div>
+
+        {% for role in roles %}
+        <div class="role-card">
+            <h3>{{ role.role }}</h3>
+            <p>Required Skills</p>
+            <ul>
+                {% for skill in role.skills %}
+                    <li>{{ skill }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>

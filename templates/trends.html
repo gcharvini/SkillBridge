@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Industry Trends — SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .trends-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 36px;
+        }
+
+        .trend-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.5s ease both;
+            user-select: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .trend-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue), var(--orange));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+        }
+
+        .trend-card:hover { transform: translateY(-4px); border-color: var(--blue-light); box-shadow: var(--shadow-md); }
+        .trend-card:hover::before { transform: scaleX(1); }
+
+        .trend-card.active {
+            border-color: var(--blue);
+            box-shadow: var(--shadow-md), 0 0 0 3px var(--blue-glow);
+        }
+        .trend-card.active::before { transform: scaleX(1); }
+
+        .trend-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+
+        .trend-rank {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--orange);
+            background: var(--orange-subtle);
+            border: 1px solid rgba(249,115,22,0.22);
+            padding: 2px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.04em;
+        }
+
+        .trend-score { font-size: 11.5px; color: var(--blue); font-weight: 700; }
+
+        .trend-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .trend-footer { display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--text-light); margin-top: 8px; font-weight: 500; }
+        .trend-footer span { display: flex; align-items: center; gap: 4px; }
+
+        /* Detail panel */
+        .detail-panel {
+            display: none;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-left: 4px solid var(--orange);
+            border-radius: 20px;
+            padding: 34px;
+            margin-bottom: 28px;
+            animation: fadeUp 0.4s ease both;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-md);
+        }
+        .detail-panel.visible { display: block; }
+
+        .detail-header { margin-bottom: 22px; }
+        .detail-subtitle { font-size: 11px; color: var(--orange); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+        .detail-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.3; margin-bottom: 12px; }
+
+        .detail-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+
+        .stat-chip {
+            background: var(--blue-subtle);
+            border: 1.5px solid rgba(42,122,226,0.18);
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .stat-chip strong { color: var(--blue); font-family: 'Plus Jakarta Sans', sans-serif; display: block; font-size: 16px; font-weight: 800; }
+
+        .detail-section-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .detail-section-title::after { content:''; flex:1; height:1.5px; background: var(--border); }
+
+        .comment-list { list-style: none; padding: 0; }
+        .comment-item {
+            background: rgba(42,122,226,0.04);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 13px 15px;
+            margin-bottom: 9px;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .comment-item .comment-by { font-size: 11px; color: var(--orange); font-weight: 800; margin-bottom: 5px; letter-spacing: 0.04em; }
+
+        .open-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 11px 22px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px var(--blue-glow);
+            margin-top: 18px;
+            width: auto;
+        }
+        .open-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px var(--blue-glow); }
+
+        .open-btn.secondary {
+            background: rgba(42,122,226,0.08);
+            color: var(--blue);
+            border: 1.5px solid rgba(42,122,226,0.22);
+            box-shadow: none;
+        }
+        .open-btn.secondary:hover { box-shadow: var(--shadow-sm); }
+
+        .filter-row { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 26px; align-items: center; }
+
+        .filter-btn {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            color: var(--text-muted);
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 7px 16px;
+            border-radius: 99px;
+            cursor: pointer;
+            width: auto;
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .filter-btn:hover, .filter-btn.active {
+            border-color: var(--orange);
+            color: var(--orange-dark);
+            background: var(--orange-subtle);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading-state { text-align: center; padding: 60px 24px; color: var(--text-muted); }
+        .loader {
+            display: inline-block; width: 38px; height: 38px;
+            border: 3px solid var(--border); border-top-color: var(--blue);
+            border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 14px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-state { text-align: center; padding: 44px; color: var(--text-muted); }
+
+        .trend-card:nth-child(1)  { animation-delay:0.04s; }
+        .trend-card:nth-child(2)  { animation-delay:0.08s; }
+        .trend-card:nth-child(3)  { animation-delay:0.12s; }
+        .trend-card:nth-child(4)  { animation-delay:0.16s; }
+        .trend-card:nth-child(5)  { animation-delay:0.20s; }
+        .trend-card:nth-child(6)  { animation-delay:0.24s; }
+        .trend-card:nth-child(7)  { animation-delay:0.28s; }
+        .trend-card:nth-child(8)  { animation-delay:0.32s; }
+        .trend-card:nth-child(9)  { animation-delay:0.36s; }
+        .trend-card:nth-child(10) { animation-delay:0.40s; }
+        .trend-card:nth-child(11) { animation-delay:0.44s; }
+        .trend-card:nth-child(12) { animation-delay:0.48s; }
+    </style>
+</head>
+<body>
+{% include 'sidebar.html' %}
+<div class="main-with-sidebar" id="mainContent">
+<div class="container">
+
+    <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+    <div class="page-header">
+        <span class="label">Live from Hacker News</span>
+        <h2>Industry Trend Dashboard</h2>
+        <p>Real-time trending technology topics from the developer community. Click any card to explore details.</p>
+    </div>
+
+    <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('top', this)">🔥 Top Stories</button>
+        <button class="filter-btn" onclick="setFilter('new', this)">🆕 New</button>
+        <button class="filter-btn" onclick="setFilter('best', this)">⭐ Best</button>
+        <button class="filter-btn" onclick="setFilter('ask', this)">💬 Ask HN</button>
+        <button class="filter-btn" onclick="setFilter('show', this)">🚀 Show HN</button>
+    </div>
+
+    <div class="detail-panel" id="detailPanel"></div>
+
+    <div id="trendsGrid">
+        <div class="loading-state">
+            <div class="loader"></div>
+            <p>Fetching live trends...</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let activeCard    = null;
+    let currentFilter = 'top';
+    let storiesCache  = {};
+
+    const CATEGORY_MAP = {
+        'top':  'topstories',
+        'new':  'newstories',
+        'best': 'beststories',
+        'ask':  'askstories',
+        'show': 'showstories'
+    };
+
+    const HN_BASE = 'https://hacker-news.firebaseio.com/v0';
+
+    async function fetchStoryIds(type) {
+        const res = await fetch(`${HN_BASE}/${CATEGORY_MAP[type]}.json`);
+        return await res.json();
+    }
+
+    async function fetchStory(id) {
+        if (storiesCache[id]) return storiesCache[id];
+        const res   = await fetch(`${HN_BASE}/item/${id}.json`);
+        const story = await res.json();
+        storiesCache[id] = story;
+        return story;
+    }
+
+    async function fetchComments(story, max = 3) {
+        if (!story.kids || story.kids.length === 0) return [];
+        const ids      = story.kids.slice(0, max);
+        const comments = await Promise.all(ids.map(id => fetchStory(id)));
+        return comments.filter(c => c && c.text && !c.deleted && !c.dead);
+    }
+
+    function stripHtml(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        return tmp.textContent || tmp.innerText || '';
+    }
+
+    function timeAgo(unix) {
+        const diff = Math.floor((Date.now() / 1000) - unix);
+        if (diff < 3600)  return `${Math.floor(diff / 60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+        return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function getDomain(url) {
+        if (!url) return 'news.ycombinator.com';
+        try { return new URL(url).hostname.replace('www.', ''); }
+        catch { return ''; }
+    }
+
+    async function loadStories(filter) {
+        const grid = document.getElementById('trendsGrid');
+        grid.innerHTML = `<div class="loading-state"><div class="loader"></div><p>Fetching live trends...</p></div>`;
+        document.getElementById('detailPanel').classList.remove('visible');
+        activeCard = null;
+
+        try {
+            const ids    = await fetchStoryIds(filter);
+            const top20  = ids.slice(0, 20);
+            const stories = await Promise.all(top20.map(id => fetchStory(id)));
+            const valid   = stories.filter(s => s && s.title);
+
+            grid.innerHTML = '<div class="trends-grid" id="trendsInner"></div>';
+            const inner = document.getElementById('trendsInner');
+
+            valid.forEach((story, i) => {
+                const card = document.createElement('div');
+                card.className = 'trend-card';
+                card.dataset.id = story.id;
+                card.style.animationDelay = `${i * 0.04}s`;
+
+                card.innerHTML = `
+                    <div class="trend-meta">
+                        <span class="trend-rank">#${i + 1}</span>
+                        <span class="trend-score">▲ ${story.score || 0} pts</span>
+                    </div>
+                    <div class="trend-name">${story.title}</div>
+                    <div class="trend-footer">
+                        <span>🌐 ${getDomain(story.url)}</span>
+                        <span>💬 ${story.descendants || 0}</span>
+                        <span>🕐 ${timeAgo(story.time)}</span>
+                    </div>
+                `;
+
+                card.onclick = () => openDetail(card, story);
+                inner.appendChild(card);
+            });
+
+        } catch (err) {
+            grid.innerHTML = `<div class="error-state"><p>⚠️ Could not load trends. Check your connection and try again.</p></div>`;
+        }
+    }
+
+    async function openDetail(card, story) {
+        if (activeCard === card) {
+            card.classList.remove('active');
+            document.getElementById('detailPanel').classList.remove('visible');
+            activeCard = null;
+            return;
+        }
+
+        if (activeCard) activeCard.classList.remove('active');
+        card.classList.add('active');
+        activeCard = card;
+
+        const panel = document.getElementById('detailPanel');
+        panel.classList.add('visible');
+        panel.innerHTML = `<div class="loading-state"><div class="loader"></div><p>Loading details...</p></div>`;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        const comments = await fetchComments(story, 3);
+
+        const commentsHTML = comments.length > 0
+            ? comments.map(c => `
+                <li class="comment-item">
+                    <div class="comment-by">@${c.by}</div>
+                    ${stripHtml(c.text).slice(0, 280)}${stripHtml(c.text).length > 280 ? '...' : ''}
+                </li>`).join('')
+            : `<li class="comment-item" style="color:var(--text-light)">No comments yet.</li>`;
+
+        const hnLink  = `https://news.ycombinator.com/item?id=${story.id}`;
+        const srcLink = story.url || hnLink;
+
+        panel.innerHTML = `
+            <div class="detail-header">
+                <div class="detail-subtitle">Trending Now · ${getDomain(story.url)}</div>
+                <div class="detail-title">${story.title}</div>
+                <div class="detail-stats">
+                    <div class="stat-chip"><strong>▲ ${story.score || 0}</strong>Points</div>
+                    <div class="stat-chip"><strong>💬 ${story.descendants || 0}</strong>Comments</div>
+                    <div class="stat-chip"><strong>${timeAgo(story.time)}</strong>Posted</div>
+                    <div class="stat-chip"><strong>@${story.by || '—'}</strong>Author</div>
+                </div>
+            </div>
+
+            <div class="detail-section-title">Top Community Comments</div>
+            <ul class="comment-list">${commentsHTML}</ul>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                ${story.url ? `<a class="open-btn" href="${srcLink}" target="_blank">🔗 Read Article</a>` : ''}
+                <a class="open-btn secondary" href="${hnLink}" target="_blank">💬 View on HN</a>
+            </div>
+        `;
+    }
+
+    function setFilter(filter, btn) {
+        if (filter === currentFilter) return;
+        currentFilter = filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadStories(filter);
+    }
+
+    loadStories('top');
+</script>
+</div>
+</div>
+</body>
+</html>

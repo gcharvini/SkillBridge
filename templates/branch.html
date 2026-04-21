@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Branch — SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <span class="label">One last step</span>
+            <h2>Hello, {{ name }} 👋</h2>
+            <p>Choose your engineering branch to personalise your experience.</p>
+        </div>
+
+        <div class="form-card">
+            <form action="/branch" method="POST">
+                <label>Engineering Branch</label>
+                <select name="branch" required>
+                    <option value="CSE">CSE — Computer Science</option>
+                    <option value="IT">IT — Information Technology</option>
+                    <option value="ECE">ECE — Electronics & Communication</option>
+                    <option value="EEE">EEE — Electrical & Electronics</option>
+                    <option value="CSM">CSM — CS with AI & ML</option>
+                    <option value="CSD">CSD — CS with Data Science</option>
+                </select>
+                <button type="submit">Continue →</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

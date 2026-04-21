@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skill Mapping — SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% include 'sidebar.html' %}
+
+<div class="main-with-sidebar" id="mainContent">
+<div class="container">
+
+    <div class="page-header">
+        <span class="label">Skill Mapping</span>
+        <h2>Skill-to-Role Mapping</h2>
+        <p>Select your skills and discover the best-matched roles for you.</p>
+    </div>
+
+    <div class="stat-row">
+        <div class="stat-pill"><strong>{{ name }}</strong> Student</div>
+        <div class="stat-pill"><strong>{{ branch }}</strong> Branch</div>
+        <div class="stat-pill"><strong>{{ selected_skills | length }}</strong> Skills selected</div>
+    </div>
+
+    <div class="form-card">
+        <h3>Your Skills</h3>
+        <form action="/mapping" method="POST">
+            <div class="skills-grid">
+                {% for skill in branch_skills %}
+                <label class="skill-chip">
+                    <input type="checkbox" name="skills" value="{{ skill }}"
+                        {% if skill in selected_skills %}checked{% endif %}>
+                    {{ skill }}
+                </label>
+                {% endfor %}
+            </div>
+
+            <label style="margin-top:8px;">Add an Extra Skill</label>
+            <input type="text" name="extra_skill" placeholder="e.g. React, Docker, Figma">
+            <button type="submit">Recalculate Mapping →</button>
+        </form>
+    </div>
+
+    <h3>Recommended Roles</h3>
+
+    {% if recommendations %}
+        {% for rec in recommendations %}
+        <div class="role-card">
+            <h3>{{ rec.role }} <span class="match-badge">{{ rec.match }}% match</span></h3>
+            <div class="match-bar-wrap">
+                <div class="match-bar" style="width: {{ rec.match }}%;"></div>
+            </div>
+            <p>Matched Skills</p>
+            <ul>{% for skill in rec.matched %}<li>✓ {{ skill }}</li>{% endfor %}</ul>
+            <br>
+            <p>Missing Skills</p>
+            <ul>{% for skill in rec.missing %}<li>✗ {{ skill }}</li>{% endfor %}</ul>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">🎯</div>
+            <p>Select your skills above and click <strong>Recalculate Mapping</strong> to see role recommendations.</p>
+        </div>
+    {% endif %}
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>About — SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .about-hero {
+            background: linear-gradient(135deg, rgba(42,122,226,0.10) 0%, rgba(249,115,22,0.08) 100%);
+            border: 1.5px solid var(--border);
+            border-radius: 24px;
+            padding: 48px;
+            margin-bottom: 22px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .about-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(42,122,226,0.10), transparent 70%);
+            pointer-events: none;
+        }
+
+        .about-hero-logo {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 12px;
+            letter-spacing: -0.03em;
+        }
+
+        .about-hero-logo span { color: var(--orange); }
+
+        .about-hero p {
+            font-size: 15.5px;
+            color: var(--text-muted);
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .about-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 26px;
+            animation: fadeUp 0.5s ease both;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.22s, box-shadow 0.22s;
+        }
+
+        .about-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .about-card:nth-child(1) { animation-delay: 0.05s; }
+        .about-card:nth-child(2) { animation-delay: 0.10s; }
+        .about-card:nth-child(3) { animation-delay: 0.15s; }
+        .about-card:nth-child(4) { animation-delay: 0.20s; }
+
+        .about-card-icon { font-size: 30px; margin-bottom: 12px; display: block; }
+
+        .about-card h3 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 9px;
+        }
+
+        .about-card p { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+
+        .feature-list {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .feature-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 15px 0;
+            border-bottom: 1.5px solid var(--border);
+        }
+
+        .feature-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .feature-item:first-child { padding-top: 0; }
+
+        .feature-num {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--orange);
+            background: var(--orange-subtle);
+            border: 1px solid rgba(249,115,22,0.22);
+            padding: 3px 10px;
+            border-radius: 20px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .feature-text h4 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .feature-text p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+        .tech-stack { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+
+        .tech-pill {
+            background: var(--blue-subtle);
+            border: 1.5px solid rgba(42,122,226,0.2);
+            color: var(--blue-dark);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body>
+{% include 'sidebar.html' %}
+
+<div class="main-with-sidebar" id="mainContent">
+<div class="container">
+
+    <div class="page-header">
+        <span class="label">About</span>
+        <h2>About SkillBridge</h2>
+        <p>Learn what we built and why.</p>
+    </div>
+
+    <!-- Hero -->
+    <div class="about-hero">
+        <div class="about-hero-logo">Skill<span>Bridge</span></div>
+        <p>SkillBridge is a career guidance platform built for engineering students. It helps you understand where your current skills fit in the industry, discover roles you're suited for, and stay updated on the latest technology trends.</p>
+    </div>
+
+    <!-- 4 pillars -->
+    <div class="about-grid">
+        <div class="about-card">
+            <span class="about-card-icon">⚡</span>
+            <h3>Skill-to-Role Mapping</h3>
+            <p>Select the skills you know and instantly see which industry roles you qualify for, along with your match percentage and what skills you're missing.</p>
+        </div>
+        <div class="about-card">
+            <span class="about-card-icon">🧭</span>
+            <h3>Explore Roles</h3>
+            <p>Browse 50+ real industry roles — from Software Developer to Quantum Computing Researcher — and see exactly what skills each one demands.</p>
+        </div>
+        <div class="about-card">
+            <span class="about-card-icon">📡</span>
+            <h3>Industry Trend Dashboard</h3>
+            <p>Stay current with real-time trending topics from the developer community, powered by live Hacker News data updated every time you visit.</p>
+        </div>
+        <div class="about-card">
+            <span class="about-card-icon">◉</span>
+            <h3>Personalised Experience</h3>
+            <p>Your branch determines which skills are pre-loaded for you. Your profile, branch, and progress are all saved so returning is seamless.</p>
+        </div>
+    </div>
+
+    <!-- Features list -->
+    <div class="feature-list">
+        <h3 style="margin-bottom: 20px;">What SkillBridge Does</h3>
+
+        <div class="feature-item">
+            <span class="feature-num">01</span>
+            <div class="feature-text">
+                <h4>Branch-Aware Skill Suggestions</h4>
+                <p>When you sign up and select your engineering branch, SkillBridge automatically loads the most relevant technical skills for your field — no manual searching needed.</p>
+            </div>
+        </div>
+
+        <div class="feature-item">
+            <span class="feature-num">02</span>
+            <div class="feature-text">
+                <h4>Real-Time Role Matching</h4>
+                <p>As you check and uncheck skills, the system recalculates your match percentage against 50 roles in real time, showing you exactly what you have and what you need.</p>
+            </div>
+        </div>
+
+        <div class="feature-item">
+            <span class="feature-num">03</span>
+            <div class="feature-text">
+                <h4>Secure Authentication</h4>
+                <p>Accounts are protected with hashed passwords and OTP-based email verification on signup and password reset — your data stays safe.</p>
+            </div>
+        </div>
+
+        <div class="feature-item">
+            <span class="feature-num">04</span>
+            <div class="feature-text">
+                <h4>Live Industry Pulse</h4>
+                <p>The Trend Dashboard pulls live stories from Hacker News — the go-to platform for developers and engineers — so you always see what the industry is talking about right now.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tech stack -->
+    <div class="about-card" style="margin-bottom:24px;">
+        <h3>Built With</h3>
+        <div class="tech-stack">
+            <span class="tech-pill">Python</span>
+            <span class="tech-pill">Flask</span>
+            <span class="tech-pill">MySQL</span>
+            <span class="tech-pill">HTML / CSS / JS</span>
+            <span class="tech-pill">Werkzeug</span>
+            <span class="tech-pill">Hacker News API</span>
+            <span class="tech-pill">Gmail SMTP</span>
+        </div>
+    </div>
+
+</div>
+</div>
+</body>
+</html>

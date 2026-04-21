@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillBridge — Welcome</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .divider {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 12px;
+            margin: 18px 0;
+            position: relative;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 42%;
+            height: 1.5px;
+            background: var(--border);
+        }
+        .divider::before { left: 0; }
+        .divider::after  { right: 0; }
+
+        .auth-card { text-align: left; }
+
+        /* Make the auth card a bit wider for the login */
+        .auth-card { width: min(500px, 92vw); padding: 52px 48px; }
+
+        /* Split-screen decoration on large screens */
+        @media (min-width: 960px) {
+            body::before {
+                background:
+                    radial-gradient(ellipse 700px 500px at 15% 30%, rgba(42,122,226,0.12) 0%, transparent 70%),
+                    radial-gradient(ellipse 500px 400px at 80% 70%, rgba(249,115,22,0.10) 0%, transparent 70%);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="logo">Skill<span>Bridge</span></div>
+        <p class="tagline">Map your skills. Navigate your career.</p>
+
+        {% if success %}
+            <div class="success-msg">{{ success }}</div>
+        {% endif %}
+
+        <!-- Tab switcher -->
+        <div class="tab-row">
+            <button class="tab-btn {% if tab != 'signup' %}active{% endif %}"
+                    onclick="switchTab('signin')" id="signinTab">Sign In</button>
+            <button class="tab-btn {% if tab == 'signup' %}active{% endif %}"
+                    onclick="switchTab('signup')" id="signupTab">Sign Up</button>
+        </div>
+
+        <!-- SIGN IN PANEL -->
+        <div class="form-panel {% if tab != 'signup' %}active{% endif %}" id="signinPanel">
+            {% if error and tab != 'signup' %}
+                <div class="error-msg">{{ error }}</div>
+            {% endif %}
+
+            <form action="/signin" method="POST">
+                <label>Email Address</label>
+                <input type="text" name="email" placeholder="you@example.com" required>
+
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required>
+
+                <a href="/forgot_password" class="forgot-link">Forgot password?</a>
+
+                <button type="submit">Sign In →</button>
+            </form>
+
+            <div class="switch-link">Don't have an account? <a onclick="switchTab('signup')">Sign Up</a></div>
+        </div>
+
+        <!-- SIGN UP PANEL -->
+        <div class="form-panel {% if tab == 'signup' %}active{% endif %}" id="signupPanel">
+            {% if error and tab == 'signup' %}
+                <div class="error-msg">{{ error }}</div>
+            {% endif %}
+
+            <form action="/signup" method="POST">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="e.g. Sannidhi" required>
+
+                <label>Email Address</label>
+                <input type="text" name="email" placeholder="you@example.com" required>
+
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Min. 6 characters" required>
+
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" placeholder="Re-enter password" required>
+
+                <br>
+                <button type="submit">Create Account →</button>
+            </form>
+
+            <div class="switch-link">Already have an account? <a onclick="switchTab('signin')">Sign In</a></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tab) {
+        document.getElementById('signinPanel').classList.toggle('active', tab === 'signin');
+        document.getElementById('signupPanel').classList.toggle('active', tab === 'signup');
+        document.getElementById('signinTab').classList.toggle('active', tab === 'signin');
+        document.getElementById('signupTab').classList.toggle('active', tab === 'signup');
+    }
+
+    const serverTab = "{{ tab or 'signin' }}";
+    if (serverTab) switchTab(serverTab);
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Skills</title>
+    <style>
+        body {
+            background-color: navy;
+            color: white;
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .skills-box {
+            background-color: #1e3a5f;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Select Your Skills</h2>
+
+<form action="/mapping" method="POST">
+    <div class="skills-box">
+        {% for skill in skills %}
+            <input type="checkbox" name="skills" value="{{ skill }}"> {{ skill }}<br>
+        {% endfor %}
+    </div>
+
+    <button type="submit">Submit</button>
+</form>
+
+</body>
+</html>

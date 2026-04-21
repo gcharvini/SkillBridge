@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard — SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% include 'sidebar.html' %}
+
+<div class="main-with-sidebar" id="mainContent">
+    <div class="container">
+
+        <div class="page-header">
+            <span class="label">Dashboard</span>
+            <h2>Welcome back, <span class="branch-highlight">{{ name }}</span> 👋</h2>
+            <p>What would you like to explore today?</p>
+        </div>
+
+        <!-- ── Netflix-style Trending Carousel ── -->
+        <div class="trending-carousel-section">
+            <div class="carousel-header">
+                <h3>
+                    <span class="live-dot"></span>
+                    Trending in Tech Right Now
+                </h3>
+                <div class="carousel-nav">
+                    <button id="carouselPrev" title="Previous" onclick="shiftCarousel(-1)">&#8592;</button>
+                    <button id="carouselNext" title="Next" onclick="shiftCarousel(1)">&#8594;</button>
+                </div>
+            </div>
+
+            <div class="carousel-track-wrap">
+                <div class="carousel-track" id="carouselTrack">
+                    <!-- Skeleton placeholders while loading -->
+                    <div class="carousel-skeleton"></div>
+                    <div class="carousel-skeleton"></div>
+                    <div class="carousel-skeleton"></div>
+                    <div class="carousel-skeleton"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Quick-action nav buttons ── -->
+        <div class="dashboard-buttons">
+            <a href="/mapping" class="big-btn">
+                <div>
+                    <span class="btn-icon">⚡</span>
+                    Skill-to-Role Mapping
+                </div>
+            </a>
+            <a href="/explore_roles" class="big-btn">
+                <div>
+                    <span class="btn-icon">🧭</span>
+                    Explore Roles
+                </div>
+            </a>
+            <a href="/trends" class="big-btn" style="grid-column: 1 / -1;">
+                <div>
+                    <span class="btn-icon">📡</span>
+                    Industry Trend Dashboard — Full View
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const HN_BASE = 'https://hacker-news.firebaseio.com/v0';
+    let carouselIndex  = 0;
+    let carouselStories = [];
+    const CARD_WIDTH   = 260 + 14; // card width + gap
+
+    function timeAgo(unix) {
+        const diff = Math.floor((Date.now() / 1000) - unix);
+        if (diff < 3600)  return `${Math.floor(diff / 60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+        return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function getDomain(url) {
+        if (!url) return 'news.ycombinator.com';
+        try { return new URL(url).hostname.replace('www.', ''); }
+        catch { return 'hn'; }
+    }
+
+    function buildCards(stories) {
+        const track = document.getElementById('carouselTrack');
+        track.innerHTML = '';
+        stories.forEach((s, i) => {
+            const href = s.url || `https://news.ycombinator.com/item?id=${s.id}`;
+            const card = document.createElement('a');
+            card.className = 'carousel-card';
+            card.href = href;
+            card.target = '_blank';
+            card.rel = 'noopener noreferrer';
+            card.innerHTML = `
+                <div class="cc-rank">#${i + 1} Trending</div>
+                <div class="cc-title">${s.title}</div>
+                <div class="cc-meta">
+                    <span class="cc-pts">▲ ${s.score || 0}</span>
+                    <span>💬 ${s.descendants || 0}</span>
+                    <span>🕐 ${timeAgo(s.time)}</span>
+                </div>
+            `;
+            track.appendChild(card);
+        });
+        carouselStories = stories;
+        // Auto-scroll every 4s
+        setInterval(() => shiftCarousel(1), 4000);
+    }
+
+    function shiftCarousel(dir) {
+        const track = document.getElementById('carouselTrack');
+        const maxIndex = carouselStories.length - 3;
+        carouselIndex = Math.max(0, Math.min(carouselIndex + dir, maxIndex));
+        track.style.transform = `translateX(-${carouselIndex * CARD_WIDTH}px)`;
+    }
+
+    async function loadTrending() {
+        try {
+            const idsRes  = await fetch(`${HN_BASE}/topstories.json`);
+            const ids     = await idsRes.json();
+            const top12   = ids.slice(0, 12);
+            const stories = await Promise.all(
+                top12.map(id => fetch(`${HN_BASE}/item/${id}.json`).then(r => r.json()))
+            );
+            buildCards(stories.filter(s => s && s.title));
+        } catch {
+            document.getElementById('carouselTrack').innerHTML =
+                '<p style="color:var(--text-muted);padding:20px;">Could not load trends.</p>';
+        }
+    }
+
+    loadTrending();
+</script>
+</body>
+</html>

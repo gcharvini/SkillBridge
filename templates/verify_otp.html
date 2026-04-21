@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify OTP — SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .auth-card { text-align: center; }
+        .otp-icon  { font-size: 48px; margin: 18px 0 11px; }
+        .otp-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+        .otp-desc  { font-size: 13.5px; color: var(--text-muted); margin-bottom: 26px; line-height: 1.65; }
+        .otp-desc strong { color: var(--blue); }
+
+        .otp-inputs { display: flex; gap: 10px; justify-content: center; margin-bottom: 22px; }
+        .otp-inputs input {
+            width: 50px; height: 56px; text-align: center;
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800;
+            border-radius: 12px; border: 1.5px solid var(--border);
+            background: rgba(255,255,255,0.9); color: var(--text);
+            outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 0; padding: 0;
+            box-shadow: var(--shadow-sm);
+        }
+        .otp-inputs input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-glow); }
+
+        .resend-link { font-size: 13px; color: var(--text-muted); margin-top: 16px; }
+        .resend-link a { color: var(--orange); font-weight: 700; }
+        .resend-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="logo">Skill<span>Bridge</span></div>
+
+        <div class="otp-icon">📧</div>
+        <div class="otp-title">Check your email</div>
+        <p class="otp-desc">We sent a 6-digit OTP to <strong>{{ email }}</strong>. Enter it below to continue.</p>
+
+        {% if error %}
+            <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <form action="/verify_otp" method="POST" id="otpForm">
+            <input type="hidden" name="otp" id="otpHidden">
+
+            <div class="otp-inputs">
+                <input type="text" maxlength="1" class="otp-digit" inputmode="numeric" autofocus>
+                <input type="text" maxlength="1" class="otp-digit" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-digit" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-digit" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-digit" inputmode="numeric">
+                <input type="text" maxlength="1" class="otp-digit" inputmode="numeric">
+            </div>
+
+            <button type="submit">Verify OTP →</button>
+        </form>
+
+        <div class="resend-link">
+            Didn't receive it?
+            {% if purpose == 'signup' %}
+                <a href="/signup">Go back and try again</a>
+            {% else %}
+                <a href="/forgot_password">Go back and try again</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    const digits = document.querySelectorAll('.otp-digit');
+
+    digits.forEach((input, i) => {
+        input.addEventListener('input', () => {
+            input.value = input.value.replace(/\D/g, '');
+            if (input.value && i < digits.length - 1) digits[i + 1].focus();
+            updateHidden();
+        });
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !input.value && i > 0) digits[i - 1].focus();
+        });
+    });
+
+    function updateHidden() {
+        document.getElementById('otpHidden').value = [...digits].map(d => d.value).join('');
+    }
+
+    document.getElementById('otpForm').addEventListener('submit', (e) => {
+        updateHidden();
+        if (document.getElementById('otpHidden').value.length < 6) {
+            e.preventDefault();
+            alert('Please enter the complete 6-digit OTP.');
+        }
+    });
+</script>
+</body>
+</html>
