@@ -295,7 +295,7 @@ def explore_roles():
         cursor.close()
         db.close()
 
-        return render_template("explore_roles.html", roles=roles_data)
+        return str(roles_data)
 
     except Exception as e:
         return f"ERROR: {str(e)}"
