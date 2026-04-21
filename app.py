@@ -290,7 +290,7 @@ def explore_roles():
             """, (role['role_id'],))
             
             skills = [s['skill_name'] for s in cursor.fetchall()]
-            roles_data.append({"role": role['role'], "skills": skills})
+            roles_data.append({"role": role['role_name'], "skills": skills})
 
         cursor.close()
         db.close()
