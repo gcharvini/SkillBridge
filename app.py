@@ -277,16 +277,16 @@ def explore_roles():
     cursor = db.cursor(dictionary=True)
     roles_data = []
 
-    cursor.execute("SELECT * FROM Role")
+    cursor.execute("SELECT * FROM role")
     roles = cursor.fetchall()
 
     for role in roles:
         cursor.execute("""
-            SELECT Skill.skill_name
-            FROM Skill
-            JOIN Role_Skill ON Skill.skill_id = Role_Skill.skill_id
-            WHERE Role_Skill.role_id = %s
-        """, (role['role_id'],))
+    SELECT skill.skill_name
+    FROM skill
+    JOIN role_skill ON skill.skill_id = role_skill.skill_id
+    WHERE role_skill.role_id = %s
+""", (role['role_id'],))
         skills = [s['skill_name'] for s in cursor.fetchall()]
         roles_data.append({"role": role['role_name'], "skills": skills})
 
