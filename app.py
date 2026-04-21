@@ -14,13 +14,19 @@ app.secret_key = "skillbridge_secret_key"
 MAIL_SENDER   = "ysannidhireddy@gmail.com"
 MAIL_PASSWORD = "mege ffaq yywl gqel"
 
+import os
+import mysql.connector
+
 def get_db():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="charu1274",
-        database="skillbridge"
+    
+        host=os.getenv("DB_HOST", "shinkansen.proxy.rlwy.net"),
+        user=os.getenv("DB_USER", "root"),
+        password=os.getenv("DB_PASSWORD","DEUylqeAgGluediWyDXRjOuADWUANiuW"),
+        database=os.getenv("DB_NAME", "railway"),
+        port=int(os.getenv("DB_PORT", 11607))
     )
+    
 
 def send_otp_email(to_email, otp):
     msg = MIMEMultipart("alternative")
