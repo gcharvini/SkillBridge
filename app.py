@@ -317,7 +317,7 @@ def mapping():
         JOIN branch_skill ON skill.skill_id = branch_skill.skill_id
         WHERE branch_skill.branch = %s
     """, (branch,))
-    skills_for_branch = [s['skill_name'] for s in cursor.fetchall()]
+    skills_for_branch = list(set(s['skill_name'] for s in cursor.fetchall()))
     cursor.close()
     db.close()
 
