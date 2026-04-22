@@ -317,7 +317,7 @@ def mapping():
         JOIN branch_skill ON skill.skill_id = branch_skill.skill_id
         WHERE branch_skill.branch = %s
     """, (branch,))
-    skills_for_branch = list(set(s['skill_name'] for s in cursor.fetchall()))
+    skills_for_branch = list(dict.fromkeys(s['skill_name'] for s in cursor.fetchall()))
     cursor.close()
     db.close()
 
@@ -330,7 +330,7 @@ def mapping():
                                recommendations=[])
 
     # ── POST: recalculate ──────────────────────────────────────────────────
-    selected_skills = request.form.getlist("skills")
+    selected_skills = list(dict.fromkeys(request.form.getlist("skills")))
     extra_skill = request.form.get("extra_skill", "").strip()
     if extra_skill and extra_skill not in selected_skills:
         selected_skills.append(extra_skill)
