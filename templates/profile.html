@@ -4,6 +4,7 @@
     <title>Profile — SkillBridge</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
+        /* ── Profile card ── */
         .profile-card {
             background: var(--card-bg);
             border: 1.5px solid var(--border);
@@ -20,72 +21,179 @@
             background: linear-gradient(135deg, var(--blue), var(--orange));
             color: white;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800;
-            font-size: 28px;
+            font-weight: 800; font-size: 28px;
             display: flex; align-items: center; justify-content: center;
             margin-bottom: 18px;
             box-shadow: 0 6px 20px var(--blue-glow);
         }
 
-        .profile-name {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--text);
-            margin-bottom: 3px;
-        }
-
-        .profile-email {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 22px;
-        }
-
-        .profile-fields { display: flex; flex-direction: column; gap: 12px; }
+        .profile-name  { font-family: 'Plus Jakarta Sans',sans-serif; font-size:1.5rem; font-weight:800; color:var(--text); margin-bottom:3px; }
+        .profile-email { font-size:14px; color:var(--text-muted); margin-bottom:22px; }
+        .profile-fields { display:flex; flex-direction:column; gap:12px; }
 
         .profile-field {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center;
             padding: 13px 17px;
             background: rgba(42,122,226,0.04);
             border: 1.5px solid var(--border);
             border-radius: 12px;
         }
-
-        .field-label {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.09em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-        }
-
-        .field-value { font-size: 14px; font-weight: 600; color: var(--text); }
-        .field-value.highlight { color: var(--orange); font-weight: 800; }
+        .field-label { font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--text-muted); }
+        .field-value { font-size:14px; font-weight:600; color:var(--text); }
+        .field-value.highlight { color:var(--orange); font-weight:800; }
 
         .change-password-btn {
-            background: transparent;
-            border: 1.5px solid var(--border);
-            color: var(--text-muted);
-            font-size: 14px;
-            padding: 12px 24px;
-            border-radius: 10px;
-            cursor: pointer;
-            width: auto;
-            margin-top: 8px;
-            transition: border-color 0.2s, color 0.2s;
-            box-shadow: none;
+            background: transparent; border: 1.5px solid var(--border);
+            color: var(--text-muted); font-size:14px; padding:12px 24px;
+            border-radius:10px; cursor:pointer; width:auto; margin-top:8px;
+            transition: border-color .2s, color .2s; box-shadow:none;
+            font-family:'Plus Jakarta Sans',sans-serif; font-weight:700;
+        }
+        .change-password-btn:hover { border-color:var(--blue); color:var(--blue); transform:none; box-shadow:none; }
+
+        /* ══ Saved Roles Section ══ */
+        .section-title {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 700;
+            font-size: 1.15rem; font-weight: 800; color: var(--text);
+            margin-bottom: 16px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .section-count {
+            font-size: 12px; font-weight: 700;
+            color: var(--blue);
+            background: var(--blue-subtle);
+            border: 1px solid rgba(42,122,226,0.2);
+            padding: 3px 12px; border-radius: 99px;
         }
 
-        .change-password-btn:hover {
-            border-color: var(--blue);
-            color: var(--blue);
-            transform: none;
-            box-shadow: none;
+        /* ── Saved role accordion card ── */
+        .saved-role-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            margin-bottom: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow .22s, border-color .22s;
+            animation: fadeUp .4s ease both;
         }
+        .saved-role-card:hover { box-shadow:var(--shadow-md); border-color:var(--blue-light); }
+        .saved-role-card.open  { border-color:var(--blue-light); box-shadow:var(--shadow-md); }
+
+        /* header row */
+        .sr-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 22px; cursor: pointer; user-select: none; gap: 14px;
+        }
+        .sr-header-left { display:flex; align-items:center; gap:14px; flex:1; min-width:0; }
+        .sr-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: .95rem; font-weight: 800; color: var(--text);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .mini-bar-wrap { width:70px; height:5px; background:var(--border); border-radius:99px; overflow:hidden; }
+        .mini-bar { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--blue),var(--orange)); }
+
+        .sr-header-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+        .chevron {
+            width:22px; height:22px; border-radius:6px;
+            background:var(--blue-subtle); border:1px solid rgba(42,122,226,.2);
+            display:flex; align-items:center; justify-content:center;
+            color:var(--blue); font-size:11px;
+            transition: transform .25s, background .2s;
+        }
+        .saved-role-card.open .chevron { transform:rotate(180deg); background:var(--blue); color:#fff; }
+
+        /* expandable body */
+        .sr-body { max-height:0; overflow:hidden; transition:max-height .38s cubic-bezier(.4,0,.2,1); }
+        .saved-role-card.open .sr-body { max-height:1200px; }
+        .sr-body-inner { padding:0 22px 24px; border-top:1.5px solid var(--border); }
+
+        /* JD block */
+        .jd-block {
+            background: rgba(42,122,226,.04); border:1.5px solid rgba(42,122,226,.12);
+            border-radius:12px; padding:13px 17px; margin:16px 0 14px;
+        }
+        .jd-label { font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); margin-bottom:6px; }
+        .jd-text  { font-size:13px; color:var(--text-muted); line-height:1.75; }
+
+        /* current match summary */
+        .match-summary {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 0 14px;
+        }
+        .match-pct-big {
+            font-family:'Plus Jakarta Sans',sans-serif; font-size:2rem; font-weight:800;
+            color:var(--blue); line-height:1;
+        }
+        .match-pct-label { font-size:12px; color:var(--text-muted); margin-top:2px; }
+        .full-bar-wrap { flex:1; height:8px; background:var(--border); border-radius:99px; overflow:hidden; }
+        .full-bar { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--blue),var(--orange)); transition:width .8s ease; }
+
+        /* skill section headings */
+        .skill-section-label {
+            font-size:10px; font-weight:700; letter-spacing:.12em;
+            text-transform:uppercase; color:var(--text-muted); margin:12px 0 8px;
+        }
+        .skill-pills { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:4px; }
+        .skill-pill { font-size:12px; font-weight:600; padding:4px 13px; border-radius:99px; border:1px solid transparent; }
+        .skill-pill.matched { background:rgba(42,122,226,.09); border-color:rgba(42,122,226,.22); color:var(--blue-dark); }
+        .skill-pill.matched::before { content:"✓ "; }
+        .skill-pill.missing  { background:rgba(249,115,22,.08); border-color:rgba(249,115,22,.22); color:var(--orange-dark); }
+        .skill-pill.missing::before  { content:"✗ "; }
+
+        /* ── skill update form inside profile ── */
+        .skill-update-box {
+            background: rgba(42,122,226,.04);
+            border: 1.5px solid rgba(42,122,226,.14);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-top: 18px;
+        }
+        .skill-update-box h4 {
+            font-family:'Plus Jakarta Sans',sans-serif; font-size:.85rem; font-weight:800;
+            color:var(--text); margin-bottom:12px;
+        }
+        .skill-update-box .skills-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            margin-bottom:14px;
+        }
+        .skill-chip input[type="checkbox"] { accent-color:var(--blue); }
+        .skill-chip:has(input:checked) { border-color:var(--blue); background:var(--blue-subtle); color:var(--blue-dark); font-weight:700; }
+
+        .save-skills-btn {
+            display:inline-flex; align-items:center; gap:6px;
+            width:auto; padding:10px 20px;
+            font-size:13px; font-weight:700;
+            border-radius:10px; cursor:pointer;
+            background:linear-gradient(135deg,var(--blue),var(--blue-dark));
+            color:#fff; border:none; box-shadow:0 4px 14px var(--blue-glow);
+            transition:transform .2s, box-shadow .2s;
+        }
+        .save-skills-btn:hover { transform:translateY(-2px); box-shadow:0 8px 22px var(--blue-glow); }
+
+        /* remove role btn */
+        .remove-role-btn {
+            display:inline-flex; align-items:center; gap:6px;
+            width:auto; padding:8px 16px; font-size:12px; font-weight:700;
+            border-radius:8px; cursor:pointer;
+            background:transparent; color:var(--text-muted);
+            border:1.5px solid var(--border); box-shadow:none;
+            transition:border-color .2s, color .2s;
+            margin-top:14px; margin-left:8px;
+        }
+        .remove-role-btn:hover { border-color:#c0392b; color:#c0392b; transform:none; box-shadow:none; }
+
+        .btn-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; }
+
+        /* empty saved roles */
+        .no-roles-hint {
+            text-align:center; padding:40px 24px;
+            background:var(--card-bg); border:1.5px dashed var(--border);
+            border-radius:16px; color:var(--text-muted); box-shadow:var(--shadow-sm);
+        }
+        .no-roles-hint .icon { font-size:36px; margin-bottom:10px; }
+        .no-roles-hint a { color:var(--blue); font-weight:700; }
     </style>
 </head>
 <body>
@@ -97,18 +205,17 @@
     <div class="page-header">
         <span class="label">Account</span>
         <h2>Your Profile</h2>
-        <p>Manage your account details and preferences.</p>
+        <p>Manage your account details, saved roles, and skill progress.</p>
     </div>
 
     {% if success %}<div class="success-msg">{{ success }}</div>{% endif %}
-    {% if error %}  <div class="error-msg">{{ error }}</div>{% endif %}
+    {% if error and error_section != 'password' %}<div class="error-msg">{{ error }}</div>{% endif %}
 
-    <!-- Profile info card -->
+    <!-- ══ Profile info card ══ -->
     <div class="profile-card">
         <div class="profile-avatar">{{ name[0].upper() }}</div>
         <div class="profile-name">{{ name }}</div>
         <div class="profile-email">{{ email }}</div>
-
         <div class="profile-fields">
             <div class="profile-field">
                 <span class="field-label">Full Name</span>
@@ -129,29 +236,171 @@
         </div>
     </div>
 
-    <!-- Change password -->
+    <!-- ══ Saved Roles ══ -->
+    <div style="margin-bottom:24px;">
+        <div class="section-title">
+            Preparing For
+            <span class="section-count">{{ saved_roles|length }} Role{{ 's' if saved_roles|length != 1 else '' }}</span>
+        </div>
+
+        {% if saved_roles %}
+            {% for sr in saved_roles %}
+            <div class="saved-role-card" id="role-{{ sr.role_id }}">
+
+                <!-- header -->
+                <div class="sr-header" onclick="toggleSR('{{ sr.role_id }}')">
+                    <div class="sr-header-left">
+                        <div class="sr-name">{{ sr.role }}</div>
+                        <div class="mini-bar-wrap">
+                            <div class="mini-bar" style="width:{{ sr.match }}%"></div>
+                        </div>
+                    </div>
+                    <div class="sr-header-right">
+                        <span class="match-badge">{{ sr.match }}%</span>
+                        <div class="chevron">&#9660;</div>
+                    </div>
+                </div>
+
+                <!-- body -->
+                <div class="sr-body">
+                    <div class="sr-body-inner">
+
+                        <!-- Job Description -->
+                        <div class="jd-block">
+                            <div class="jd-label">Job Description</div>
+                            <div class="jd-text">{{ sr.jd }}</div>
+                        </div>
+
+                        <!-- Current match summary -->
+                        <div class="match-summary">
+                            <div>
+                                <div class="match-pct-big" id="pct-{{ sr.role_id }}">{{ sr.match }}%</div>
+                                <div class="match-pct-label">Current Match</div>
+                            </div>
+                            <div class="full-bar-wrap">
+                                <div class="full-bar" id="bar-{{ sr.role_id }}" style="width:{{ sr.match }}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Matched skills -->
+                        {% if sr.matched %}
+                        <div class="skill-section-label">✓ Skills You Have ({{ sr.matched|length }})</div>
+                        <div class="skill-pills">
+                            {% for s in sr.matched %}
+                            <span class="skill-pill matched">{{ s }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Missing skills -->
+                        {% if sr.missing %}
+                        <div class="skill-section-label">✗ Skills to Learn ({{ sr.missing|length }})</div>
+                        <div class="skill-pills">
+                            {% for s in sr.missing %}
+                            <span class="skill-pill missing">{{ s }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- ── Update skills form ── -->
+                        <div class="skill-update-box">
+                            <h4>✏️ Update Your Skills for This Role</h4>
+                            <p style="font-size:13px; margin-bottom:14px;">
+                                Learned something new? Check the skills you now know and recalculate your match.
+                            </p>
+                            <form action="/profile/role/{{ sr.role_id }}/update_skills" method="POST">
+                                <div class="skills-grid">
+                                    {% for skill in sr.all_skills %}
+                                    <label class="skill-chip">
+                                        <input type="checkbox" name="skill_ids"
+                                               value="{{ skill.skill_id }}"
+                                               {% if skill.skill_id in sr.user_skill_ids %}checked{% endif %}>
+                                        {{ skill.skill_name }}
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="btn-row">
+                                    <button type="submit" class="save-skills-btn">
+                                        ↻ Recalculate Match
+                                    </button>
+                                    <button type="button" class="remove-role-btn"
+                                            onclick="removeSavedRole({{ sr.role_id }}, this)">
+                                        ✕ Remove Role
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+        {% else %}
+        <div class="no-roles-hint">
+            <div class="icon">🎯</div>
+            <p>You haven't saved any roles yet.<br>
+               Go to <a href="/mapping">Skill Mapping</a>, find a role you want to prepare for, and click
+               <strong>"Prepare for Role — Add to Profile"</strong>.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ══ Change Password ══ -->
     <div class="profile-card">
         <h3 style="margin-bottom:20px;">Change Password</h3>
-
         {% if error_section == 'password' %}
             <div class="error-msg">{{ error }}</div>
         {% endif %}
-
         <form action="/profile/change_password" method="POST">
             <label>Current Password</label>
             <input type="password" name="current_password" placeholder="Enter current password" required>
-
             <label>New Password</label>
             <input type="password" name="new_password" placeholder="Min. 6 characters" required>
-
             <label>Confirm New Password</label>
             <input type="password" name="confirm_password" placeholder="Re-enter new password" required>
-
             <button type="submit" class="change-password-btn">Update Password</button>
         </form>
     </div>
 
 </div>
 </div>
+
+<script>
+    /* ── Toggle saved-role accordion ── */
+    function toggleSR(roleId) {
+        document.getElementById('role-' + roleId).classList.toggle('open');
+    }
+
+    /* auto-open if URL hash matches */
+    window.addEventListener('load', () => {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#role-')) {
+            const card = document.querySelector(hash);
+            if (card) {
+                card.classList.add('open');
+                setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+            }
+        }
+    });
+
+    /* ── Remove saved role via fetch ── */
+    function removeSavedRole(roleId, btn) {
+        if (!confirm('Remove this role from your profile?')) return;
+        const fd = new FormData();
+        fd.append('role_id', roleId);
+        fetch('/remove_role', { method:'POST', body:fd })
+            .then(r => r.json())
+            .then(data => {
+                if (data.ok) {
+                    const card = document.getElementById('role-' + roleId);
+                    card.style.transition = 'opacity .3s, transform .3s';
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateX(12px)';
+                    setTimeout(() => card.remove(), 320);
+                }
+            });
+    }
+</script>
 </body>
 </html>
